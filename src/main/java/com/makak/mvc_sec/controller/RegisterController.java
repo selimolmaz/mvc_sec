@@ -17,19 +17,24 @@ import jakarta.validation.Valid;
 @RequestMapping("/register")
 public class RegisterController {
 
+    
+    private final UserService userService;
+
     @Autowired
-    private UserService userService;
+    public RegisterController(UserService userService) {
+        this.userService = userService;
+    }
 
     @GetMapping
-    public String showRegistrationForm(Model model) {
+    public String showRegistrationForm(final Model model) {
         model.addAttribute("user", new User());
         return "register";
     }
 
     @PostMapping
-    public String registerUser(@Valid @ModelAttribute("user") User user, 
-                              BindingResult result, 
-                              Model model) {
+    public String registerUser(@Valid @ModelAttribute("user") final User user, 
+                              final BindingResult result, 
+                              final Model model) {
         
         // Validasyon hatalarını kontrol et
         if (result.hasErrors()) {
@@ -52,7 +57,7 @@ public class RegisterController {
             userService.registerUser(user);
             model.addAttribute("successMessage", "Kayıt başarılı! Giriş yapabilirsiniz.");
             return "redirect:/login?success=true";
-        } catch (Exception e) {
+        } catch (final Exception e) {
             model.addAttribute("errorMessage", "Kayıt sırasında bir hata oluştu: " + e.getMessage());
             return "register";
         }
